@@ -117,22 +117,36 @@
 <br>
   <button type="submit">Зареєструватися</button>
   <p id="status"></p>
+      <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
 </form>
 </div>
 
 <script>
-  const WEBHOOK_URL = "https://discord.com/api/webhooks/1575784984344797274/6XFsd-VqzhIUhPbhUEG9dhkILTA1wBlHsHYGmbpLfnBC1zWkF8_sUclbD7Bjhk4js-uK";
-  const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 МБ
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmJqJWVN8NdXTkE4YMY0lns5hBgtp6IoDyaqe0vZJdIHAHAIaIm7vBhl6zh3YGVkVV/exec";
+  const MAX_SIZE_BYTES = 200 * 1024; // 200 КБ
+  const LOCK_KEY = "regSubmitted";
 
   const form = document.getElementById("regForm");
   const statusEl = document.getElementById("status");
   const submitBtn = form.querySelector('button[type="submit"]');
 
+  function isLocked() {
+    try { return localStorage.getItem(LOCK_KEY) === "1"; } catch { return false; }
+  }
+  function lock() {
+    try { localStorage.setItem(LOCK_KEY, "1"); } catch {}
+  }
+
+  if (isLocked()) {
+    submitBtn.disabled = true;
+    statusEl.textContent = "Ви вже надсилали реєстрацію.";
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isLocked()) return;
 
-    const fileInput = document.getElementById("avatar");
-    const file = fileInput.files[0];
+    const file = document.getElementById("avatar").files[0];
 
     if (file) {
       if (file.type !== "image/png") {
@@ -140,7 +154,7 @@
         return;
       }
       if (file.size > MAX_SIZE_BYTES) {
-        statusEl.textContent = "Файл занадто великий (максимум 5 МБ).";
+        statusEl.textContent = "Файл занадто великий (максимум 200 КБ).";
         return;
       }
     }
@@ -148,60 +162,33 @@
     submitBtn.disabled = true;
     statusEl.textContent = "Надсилання...";
 
-    const data = {
-      username: document.getElementById("username").value.trim(),
-      email: document.getElementById("email").value.trim(),
-      os: document.getElementById("os").value,
-      country: document.getElementById("country").value,
-      note: document.getElementById("note").value.trim() || "—",
-    };
-
-    const embed = {
-      title: "Нова реєстрація",
-      color: 5793266,
-      fields: [
-        { name: "Нікнейм", value: data.username, inline: true },
-        { name: "Система", value: data.os, inline: true },
-        { name: "Країна проживання", value: data.country, inline: true },
-        { name: "Email", value: data.email, inline: false },
-        { name: "Коментар", value: data.note, inline: false },
-      ],
-      timestamp: new Date().toISOString(),
-    };
-
     try {
-      let res;
+      const body = new URLSearchParams({
+        username: document.getElementById("username").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        os: document.getElementById("os").value,
+        country: document.getElementById("country").value,
+        note: document.getElementById("note").value.trim(),
+        website: form.elements["website"].value,
+      });
 
       if (file) {
-        const safeName = "skin.png";
-        embed.image = { url: `attachment://${safeName}` };
-
-        const formData = new FormData();
-        formData.append("payload_json", JSON.stringify({ embeds: [embed] }));
-        formData.append("files[0]", file, safeName);
-
-        res = await fetch(WEBHOOK_URL, {
-          method: "POST",
-          body: formData,
-        });
-      } else {
-        res = await fetch(WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ embeds: [embed] }),
-        });
+        body.set("skin", await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result.split(",")[1]);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        }));
       }
 
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      await fetch(SCRIPT_URL, { method: "POST", body, mode: "no-cors" });
 
       statusEl.textContent = "Реєстрацію надіслано!";
       form.reset();
+      lock();
     } catch (err) {
       statusEl.textContent = "Помилка надсилання. Спробуйте пізніше.";
       console.error(err);
-    } finally {
       submitBtn.disabled = false;
     }
   });
