@@ -1,0 +1,268 @@
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        background-image: url("image/sun.png");
+        background-size: cover;
+        color: white;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+</style>
+<style>
+    @font-face {
+      font-family: 'Zakon';
+      src: url('font/Zakon-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      font-family: 'Zakon', Zakon-Regular;
+    }
+
+    center {
+        font-size: large;
+    }
+
+    .top-bar {
+  background-color: black;
+  background-repeat: repeat;
+  padding: 5px;
+  height: 30px;
+  border-bottom: 0px solid #000;
+  text-decoration: none;
+}
+
+.text-box {
+  padding: 10px;
+  background-color: hsla(0, 0%, 0%, 0.800);
+  text-align: left;
+}
+
+.lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px); /* Гарне розмиття фону */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 1000;
+      cursor: zoom-out;
+    }
+
+        .lightbox.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+        .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      transform: scale(0.85);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .lightbox.active img {
+      transform: scale(1);
+    }
+
+        .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 40px;
+      font-weight: 300;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+        .close-btn:hover {
+      transform: scale(1.2);
+    }
+
+    .custom-menu {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      width: 200px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      padding: 6px 0;
+      border: 1px solid #e0e0e0;
+    }
+
+    .custom-menu ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .custom-menu ul li {
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      color: #333;
+      transition: background 0.2s;
+    }
+
+    .custom-menu ul li:hover {
+      background-color: #f0f0f5;
+    }
+    
+.link { cursor: default; user-select: none; }
+  .links div { margin-bottom: 8px; }
+
+  /* затемнення + вікно по центру */
+  #overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  #overlay.show { display: flex; }
+
+  #box {
+    background: #000000;
+    width: 340px; max-width: 90vw;
+    max-height: 70vh;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    display: flex; flex-direction: column;
+    font-size: 14px;
+  }
+  #box header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; border-bottom: 1px solid #ddd; font-weight: bold;
+  }
+  #close { cursor: pointer; font-size: 18px; line-height: 1; }
+  #content { padding: 12px 14px; overflow-y: auto; white-space: pre-wrap; }
+  #frame { display: none; width: 100%; height: 260px; border: 0; }
+</style>
+<title>Громадяни Слобожанського Простору</title>
+</head>
+
+<div class="top-bar">
+<a name="Head"></a>
+<a href="index.html" style="text-decoration: none; color: white; margin: 5px;">Головна сторінка</a>
+<a href="civil.html" style="text-decoration: none; color: white; margin: 5px;">Громадянство</a>
+<a href="doc.html" style="text-decoration: none; color: white; margin: 5px;">Документи</a>
+<a href="resource.html" style="text-decoration: none; color: white; margin: 5px;">Ресурси</a>
+<a href="faq.html" style="text-decoration: none; color: white; margin: 5px;">FaQ</a>
+<a href="history.html" style="text-decoration: none; color: white; margin: 5px;">Історія</a>
+<a href="contact.html" style="text-decoration: none; color: white; margin: 5px;">Контакти</a>
+<a href="index.html" style="text-decoration: none; color: white; margin: 5px;"><img src="image/SBI.svg" width="60" align="right"></a>
+</div>
+
+<div class="text-box">
+<div class="links">
+<div class="links">
+  <div><span class="link" data-file="id/0">Nether9162</span></div>
+  <div><span class="link" data-file="id/1">Mr0alex0yt</span></div>
+  <div><span class="link" data-file="id/2">Marian_2809</span></div>
+  <div><span class="link" data-file="id/3">W_1_w_Q_1_4_1</span></div>
+  <div><span class="link" data-file="id/4">terkiUKn</span></div>
+  <div><span class="link" data-file="id/5">W1_MAKS_KOTOSTT</span></div>
+  <div><span class="link" data-file="id/6">w1zz_89</span></div>
+  <div><span class="link" data-file="id/7">Fantom</span></div>
+  <div><span class="link" data-file="id/8">Black0909</span></div>
+  <div><span class="link" data-file="id/9">S4NTO</span></div>
+  <div><span class="link" data-file="id/10">karinss___</span></div>
+  <div><span class="link" data-file="id/11">woo_ooy.</span></div>
+  <div><span class="link" data-file="id/12">wartycoon24</span></div>
+</div>
+</div>
+</div>
+
+<div id="overlay">
+  <div id="box">
+    <header><span id="title"></span><span id="close">✕</span></header>
+    <div id="content"></div>
+    <iframe id="frame" style="background-color: #000000; font-family: 'Zakon', Zakon-Regular;"></iframe>
+  </div>
+</div>
+
+<script>
+const overlay = document.getElementById('overlay');
+const title   = document.getElementById('title');
+const content = document.getElementById('content');
+const frame   = document.getElementById('frame');
+
+function showText(t) {
+  frame.style.display = 'none';
+  frame.removeAttribute('src');
+  content.style.display = 'block';
+  content.textContent = t;
+}
+function showFrame(path) {
+  content.style.display = 'none';
+  frame.style.display = 'block';
+  frame.src = path;
+}
+
+document.addEventListener('click', async e => {
+  const l = e.target.closest('.link');
+  if (l) {
+    const path = l.dataset.file;
+    title.textContent = path;
+    showText('Завантаження…');
+    overlay.classList.add('show');
+    try {
+      // працює на сайті / через сервер
+      const r = await fetch(path, { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      showText(await r.text());
+    } catch (err) {
+      // запасний варіант: відкрито з диска (file://) — показуємо файл у рамці
+      showFrame(path);
+    }
+  } else if (e.target === overlay || e.target.id === 'close') {
+    overlay.classList.remove('show');
+    showText('');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { overlay.classList.remove('show'); showText(''); }
+});
+</script>
+
+<script>
+    const thumbnails = document.querySelectorAll('.thumbnail');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+
+
+    thumbnails.forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add('active');
+      });
+    });
+
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target !== lightboxImg) {
+        lightbox.classList.remove('active');
+      }
+    });
+
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        lightbox.classList.remove('active');
+      }
+    });
+  </script>

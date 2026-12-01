@@ -1,0 +1,426 @@
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        background-image: url("image/sun.png");
+        background-size: cover;
+        color: white;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+</style>
+<style>
+    @font-face {
+      font-family: 'Zakon';
+      src: url('font/Zakon-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      font-family: 'Zakon', Zakon-Regular;
+    }
+
+    center {
+        font-size: large;
+    }
+
+    .top-bar {
+  background-color: black;
+  background-repeat: repeat;
+  padding: 5px;
+  height: 30px;
+  border-bottom: 0px solid #000;
+  text-decoration: none;
+}
+
+.text-box {
+  padding: 10px;
+  background-color: hsla(0, 0%, 0%, 0.800);
+  text-align: left;
+}
+
+.lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px); /* Гарне розмиття фону */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 1000;
+      cursor: zoom-out;
+    }
+
+        .lightbox.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+        .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      transform: scale(0.85);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .lightbox.active img {
+      transform: scale(1);
+    }
+
+        .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 40px;
+      font-weight: 300;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+        .close-btn:hover {
+      transform: scale(1.2);
+    }
+
+    .custom-menu {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      width: 200px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      padding: 6px 0;
+      border: 1px solid #e0e0e0;
+    }
+
+    .custom-menu ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .custom-menu ul li {
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      color: #333;
+      transition: background 0.2s;
+    }
+
+    .custom-menu ul li:hover {
+      background-color: #f0f0f5;
+    }
+
+.box {
+            width: 100%;
+            max-width: 380px;
+            background-color: #1a1a1a;
+            border: 2px solid #333333;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #333333;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+        .title {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .status-badge {
+            padding: 4px 8px;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid #444;
+        }
+        .online {
+            background-color: #1b5e20;
+            color: #ffffff;
+            border-color: #2e7d32;
+        }
+        .offline {
+            background-color: #b71c1c;
+            color: #ffffff;
+            border-color: #c62828;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #262626;
+            font-size: 14px;
+        }
+        .label {
+            color: #888888;
+        }
+        .val {
+            font-weight: bold;
+        }
+        .players-box {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #111111;
+            border: 1px solid #333333;
+            font-size: 14px;
+        }
+        .players-list {
+            list-style: square;
+            margin-top: 6px;
+            padding-left: 20px;
+        }
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background-color: #2e7d32;
+            color: #ffffff;
+            border: 2px solid #4caf50;
+            cursor: pointer;
+        }
+        button:hover:not(:disabled) {
+            background-color: #388e3c;
+        }
+        button:disabled {
+            background-color: #222222;
+            color: #666666;
+            border-color: #333333;
+            cursor: not-allowed;
+        }
+        #msg {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #999999;
+            text-align: center;
+            min-height: 16px;
+        }
+</style>
+<title>Офіційний сайт Слобожанського Простору</title>
+</head>
+
+<div class="top-bar">
+<a name="Head"></a>
+<a href="civil.html" style="text-decoration: none; color: white; margin: 5px;">Громадянство</a>
+<a href="doc.html" style="text-decoration: none; color: white; margin: 5px;">Документи</a>
+<a href="resource.html" style="text-decoration: none; color: white; margin: 5px;">Ресурси</a>
+<a href="faq.html" style="text-decoration: none; color: white; margin: 5px;">FaQ</a>
+<a href="member.html" style="text-decoration: none; color: white; margin: 5px;">Учасники</a>
+<a href="history.html" style="text-decoration: none; color: white; margin: 5px;">Історія</a>
+<a href="contact.html" style="text-decoration: none; color: white; margin: 5px;">Контакти</a>
+<a href="index.html" style="text-decoration: none; color: white; margin: 5px;"><img src="image/SBI.svg" width="60" align="right"></a>
+</div>
+
+<div class="text-box">
+Слобожанський Простір - невеличка віртуальна державоподібна українська спільнота в Discord, створена по фану, а також через свою модель керування, яка для мене є дуже проста. Сайт було створено, щоб кожен міг зручно реєструвати собі громадянство, бачив список учасників, міг переглядати інші ресурси, а також ресурси інших авторів, які було добровільно з ініціативи автора приєднано, а також відповідей на найчастіші питання, які можуть виникнути у вас з більшою вірогідністю <br><br>
+Для звʼязку з Президентом або Засновником, у вкладці "Контакти" є пошта або різні відеохостинги, наприклад, якщо ви хочете допомогти нашому простору або запропонувати ідею. <br><br>
+<hr>
+У вкладці "Громадянство" - ви оформлюєте собі громадянство для отримання базових привілеї та можливості отримувати вищі привілеї (для жителів Росії та Білорусі, привілеї вище "Ветерана" отримувати не можна)<br>
+У вкладці "Документи" - ви можете переглядати опубліковані документи, так як документи відкриті для перегляду<br>
+У вкладці "Ресурси" - всі канали, сервери, проєкти і інше, які увійшли в склад Слобожанського Простору (іноді там можна зустріти документи про вступ проєкту)<br>
+У вкладці "FaQ" - відповіді на найчастіші питання, щоб по 100 раз не відповідати на одне й те саме запитання<br>
+У вкладці "Учасники" - список всіх учасників, рейтинг, статуси і інше<br>
+У вкладці "Історія" - вся історія Слобожанського Простору від початку і до кінця (хоча існує Вікі)<br>
+У вкладці "Контакти" - всі соц. мережі та пошта, в якому можна звʼязатись з Засновником або Президентом<br><br>
+<div class="box">
+    <div class="header">
+        <span class="title">СЕРВЕР MINECRAFT</span>
+        <span id="statusBadge" class="status-badge">Перевірка...</span>
+    </div>
+
+    <div class="row">
+        <span class="label">IP адреса:</span>
+        <span class="val">slobprostir.aternos.me</span>
+    </div>
+        <div class="row">
+        <span class="label">Порт:</span>
+        <span class="val">19346</span>
+    </div>
+    <div class="row">
+        <span class="label">Країна:</span>
+        <span class="val">Хостинг: Німеччина / Засновник: Україна</span>
+    </div>
+    <div class="row">
+        <span class="label">Версія:</span>
+        <span class="val">Java 26.3 (1.12.2 - 26.3) / Bedrock 26.40 - 26.66</span>
+    </div>
+    <div class="row">
+        <span class="label">Гравці:</span>
+        <span class="val" id="playerCount">0 / 200</span>
+    </div>
+
+    <div class="players-box" id="playersBox" style="display: none;">
+        <span class="label">Список гравців:</span>
+        <ul class="players-list" id="playersList"></ul>
+    </div>
+
+    <button id="startBtn" disabled>Завантаження...</button>
+    <div id="msg"></div>
+</div>
+</div>
+
+<script>
+// ================= НАЛАШТУВАННЯ =================
+const serverIP = "slobprostir.aternos.me";
+const webhookURL = "https://discord.com/api/webhooks/1577449331622027415/OSJrLCGr7mOr3Lc-4e9uSLVrhEeBCoSxOkTL9IAVn5Yf9UZKIAArobQk6BDeBlT57_tq"; // Вставте посилання на Discord Webhook
+const adminRoleId = "1561832920279162963";
+const cooldownMinutes = 5;            // Блокування кнопки після натискання (хв)
+// ================================================
+
+const statusBadge = document.getElementById("statusBadge");
+const playerCountDisplay = document.getElementById("playerCount");
+const playersBox = document.getElementById("playersBox");
+const playersList = document.getElementById("playersList");
+const btn = document.getElementById("startBtn");
+const msgBox = document.getElementById("msg");
+
+function isCooldownActive() {
+    const lastClick = localStorage.getItem("aternos_req_time");
+    if (!lastClick) return false;
+    return (Date.now() - parseInt(lastClick, 10)) / 1000 / 60 < cooldownMinutes;
+}
+
+async function checkServerStatus() {
+    try {
+        const response = await fetch(`https://mcsrvstat.us/3/{serverIP}?t=${Date.now()}`);
+        const data = await response.json();
+
+        const isOnline = data.online && data.version && !data.version.includes("Offline") && data.protocol?.version > 0;
+
+        if (isOnline) {
+            statusBadge.innerText = "Онлайн";
+            statusBadge.className = "status-badge online";
+
+            if (playerCountDisplay) {
+                playerCountDisplay.innerText = `${data.players.online} / ${data.players.max}`;
+            }
+
+            playersList.innerHTML = "";
+            if (data.players.online > 0 && Array.isArray(data.players.list)) {
+                playersBox.style.display = "block";
+                data.players.list.forEach(player => {
+                    const li = document.createElement("li");
+                    li.innerText = player.name;
+                    playersList.appendChild(li);
+                });
+            } else {
+                playersBox.style.display = "none";
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Сервер вже запущено";
+            if (msgBox) msgBox.innerText = "";
+
+        } else {
+            statusBadge.innerText = "Офлайн";
+            statusBadge.className = "status-badge offline";
+
+            if (playerCountDisplay) playerCountDisplay.innerText = "0 / 200";
+            playersBox.style.display = "none";
+            playersList.innerHTML = "";
+
+            if (isCooldownActive()) {
+                btn.disabled = true;
+                btn.innerText = "Запит вже відправлено";
+                if (msgBox) msgBox.innerText = "Очікуйте запуску сервера.";
+            } else {
+                btn.disabled = false;
+                btn.innerText = "Запустити сервер";
+                if (msgBox) msgBox.innerText = "";
+            }
+        }
+    } catch (error) {
+        console.error("Помилка API:", error);
+        statusBadge.innerText = "Помилка";
+        btn.disabled = true;
+    }
+}
+
+btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    btn.innerText = "Відправка...";
+
+    const mention = adminRoleId ? `<@&${adminRoleId}> ` : "";
+    const payload = {
+        username: "СлобПростір Моніторинг",
+        content: `${mention}Гравець просить запустити сервер **${serverIP}**!`,
+        embeds: [{
+            title: "Запит на запуск сервера",
+            description: "Сервер зараз офлайн. Натисніть кнопку запуску в панелі Aternos.",
+            color: 3066993,
+            fields: [
+                { name: "Панель керування", value: "[Відкрити Aternos](https://aternos.org)" }
+            ]
+        }]
+    };
+
+    try {
+        const res = await fetch(webhookURL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            localStorage.setItem("aternos_req_time", Date.now().toString());
+            btn.innerText = "Запит відправлено";
+            if (msgBox) msgBox.innerText = "Сповіщення надіслано в Discord.";
+        } else {
+            btn.disabled = false;
+            btn.innerText = "Запустити сервер";
+            if (msgBox) msgBox.innerText = "Помилка відправки.";
+        }
+    } catch {
+        btn.disabled = false;
+        btn.innerText = "Запустити сервер";
+        if (msgBox) msgBox.innerText = "Помилка з'єднання.";
+    }
+});
+
+checkServerStatus();
+setInterval(checkServerStatus, 30000);
+</script>
+<script>
+    const thumbnails = document.querySelectorAll('.thumbnail');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+
+
+    thumbnails.forEach(img => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add('active');
+      });
+    });
+
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target !== lightboxImg) {
+        lightbox.classList.remove('active');
+      }
+    });
+
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        lightbox.classList.remove('active');
+      }
+    });
+  </script>

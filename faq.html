@@ -1,0 +1,114 @@
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        background-image: url("image/sun.png");
+        background-size: cover;
+        color: white;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+</style>
+<style>
+    @font-face {
+      font-family: 'Zakon';
+      src: url('font/Zakon-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      font-family: 'Zakon', Zakon-Regular;
+    }
+
+    center {
+        font-size: large;
+    }
+
+    .top-bar {
+  background-color: black;
+  background-repeat: repeat;
+  padding: 5px;
+  height: 30px;
+  border-bottom: 0px solid #000;
+  text-decoration: none;
+}
+
+.text-box {
+  padding: 10px;
+  background-color: hsla(0, 0%, 0%, 0.800);
+  text-align: left;
+}
+
+.lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(5px); /* Гарне розмиття фону */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 1000;
+      cursor: zoom-out;
+    }
+
+        .lightbox.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+        .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      transform: scale(0.85);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .lightbox.active img {
+      transform: scale(1);
+    }
+
+        .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 40px;
+      font-weight: 300;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+        .close-btn:hover {
+      transform: scale(1.2);
+    }
+</style>
+<title>Офіційний сайт Слобожанського Простору</title>
+</head>
+
+<div class="top-bar">
+<a name="Head"></a>
+<a href="index.html" style="text-decoration: none; color: white; margin: 5px;">Головна сторінка</a>
+<a href="civil.html" style="text-decoration: none; color: white; margin: 5px;">Громадянство</a>
+<a href="doc.html" style="text-decoration: none; color: white; margin: 5px;">Документи</a>
+<a href="resource.html" style="text-decoration: none; color: white; margin: 5px;">Ресурси</a>
+<a href="member.html" style="text-decoration: none; color: white; margin: 5px;">Учасники</a>
+<a href="history.html" style="text-decoration: none; color: white; margin: 5px;">Історія</a>
+<a href="contact.html" style="text-decoration: none; color: white; margin: 5px;">Контакти</a>
+<a href="index.html" style="text-decoration: none; color: white; margin: 5px;"><img src="image/SBI.svg" width="60" align="right"></a>
+</div>
+
+<div class="text-box">
+Відповіді на найчастіші питання наразі немає :(<br>
+Приходьте пізніше... А поки немає, ви можете задати в нашому чаті в Discord
+<footer></footer>
+</div>

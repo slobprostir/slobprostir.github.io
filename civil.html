@@ -1,0 +1,210 @@
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        background-image: url("image/sun.png");
+        background-size: cover;
+        color: white;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+      .box {
+    border: 2px solid #2563eb;
+    padding: 12px;
+  }
+</style>
+<style>
+    @font-face {
+      font-family: 'Zakon';
+      src: url('font/Zakon-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      font-family: 'Zakon', Zakon-Regular;
+    }
+
+    center {
+        font-size: large;
+    }
+
+    .top-bar {
+  background-color: black;
+  background-repeat: repeat;
+  padding: 5px;
+  height: 30px;
+  border-bottom: 0px solid #000;
+  text-decoration: none;
+}
+
+.text-box {
+  padding: 10px;
+  background-color: hsla(0, 0%, 0%, 0.800);
+  text-align: left;
+}
+</style>
+<title>Реєстрація громадянства</title>
+</head>
+
+<div class="top-bar">
+<a name="Head"></a>
+<a href="index.html" style="text-decoration: none; color: white; margin: 5px;">Головна сторінка</a>
+<a href="doc.html" style="text-decoration: none; color: white; margin: 5px;">Документи</a>
+<a href="resource.html" style="text-decoration: none; color: white; margin: 5px;">Ресурси</a>
+<a href="faq.html" style="text-decoration: none; color: white; margin: 5px;">FaQ</a>
+<a href="member.html" style="text-decoration: none; color: white; margin: 5px;">Учасники</a>
+<a href="history.html" style="text-decoration: none; color: white; margin: 5px;">Історія</a>
+<a href="contact.html" style="text-decoration: none; color: white; margin: 5px;">Контакти</a>
+<a href="index.html" style="text-decoration: none; color: white; margin: 5px;"><img src="image/SBI.svg" width="60" align="right"></a>
+</div>
+
+<div class="text-box">
+Громадянство реєструєтрувати треба тільки тут. Після реєстрації громадянства, через деякий час ви отримаєте статус "Громадянина" в базі даних.<br>
+Жителям Росії та Білорусі буде складніше, адже будуть також додаткові питання, іноді дещо інше.<br><br>
+<div class="box">
+  <form id="regForm">
+  <div class="field">
+    <label for="username">Нікнейм</label><br>
+    <input type="text" id="username" name="username" required />
+  </div>
+<br>
+  <div class="field">
+    <label for="email">Email</label><br>
+    <input type="email" id="email" name="email" required />
+  </div>
+<br>
+  <div class="field">
+    <label for="avatar">Скін (тільки PNG)</label><br>
+    <input type="file" id="avatar" name="avatar" accept="image/png" />
+  </div>
+<br>
+  <div class="field">
+    <label for="os">Система</label><br>
+    <select id="os" name="os">
+      <option value="Linux">Linux</option>
+      <option value="macOS">macOS</option>
+      <option value="ChromeOS">ChromeOS</option>
+      <option value="Solaris">Solaris</option>
+      <option value="Haiku">Haiku</option>
+      <option value="Android">Android</option>
+      <option value="iPhone">iPhone</option>
+      <option value="Windows">Windows</option>
+    </select>
+  </div>
+<br>
+  <div class="field">
+    <label for="country">Країна проживання</label><br>
+    <select id="country" name="country">
+      <option value="Україна">Україна/Ukraine</option>
+      <option value="Молдова">Молдова/Moldova</option>
+      <option value="Грузія">Грузія/Georgia</option>
+      <option value="Казахстан">Казахстан/Qazaqstan</option>
+      <option value="Країни ЄС/НАТО">ЄС або НАТО/EU or NATO</option>
+      <option value="Білорусь">Білорусь/Belarus</option>
+      <option value="Росія">Росія</option>
+      <option value="Інші">Інші/Other</option>
+    </select>
+  </div>
+<br>
+  <div class="field">
+    <label for="note">Коментар (необов'язково)</label><br>
+    <textarea id="note" name="note" rows="2"></textarea>
+  </div>
+<br>
+  <button type="submit">Зареєструватися</button>
+  <p id="status"></p>
+</form>
+</div>
+
+<script>
+  const WEBHOOK_URL = "https://discord.com/api/webhooks/1575784984344797274/6XFsd-VqzhIUhPbhUEG9dhkILTA1wBlHsHYGmbpLfnBC1zWkF8_sUclbD7Bjhk4js-uK";
+  const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 МБ
+
+  const form = document.getElementById("regForm");
+  const statusEl = document.getElementById("status");
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const fileInput = document.getElementById("avatar");
+    const file = fileInput.files[0];
+
+    if (file) {
+      if (file.type !== "image/png") {
+        statusEl.textContent = "Дозволено лише формат PNG.";
+        return;
+      }
+      if (file.size > MAX_SIZE_BYTES) {
+        statusEl.textContent = "Файл занадто великий (максимум 5 МБ).";
+        return;
+      }
+    }
+
+    submitBtn.disabled = true;
+    statusEl.textContent = "Надсилання...";
+
+    const data = {
+      username: document.getElementById("username").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      os: document.getElementById("os").value,
+      country: document.getElementById("country").value,
+      note: document.getElementById("note").value.trim() || "—",
+    };
+
+    const embed = {
+      title: "Нова реєстрація",
+      color: 5793266,
+      fields: [
+        { name: "Нікнейм", value: data.username, inline: true },
+        { name: "Система", value: data.os, inline: true },
+        { name: "Країна проживання", value: data.country, inline: true },
+        { name: "Email", value: data.email, inline: false },
+        { name: "Коментар", value: data.note, inline: false },
+      ],
+      timestamp: new Date().toISOString(),
+    };
+
+    try {
+      let res;
+
+      if (file) {
+        const safeName = "skin.png";
+        embed.image = { url: `attachment://${safeName}` };
+
+        const formData = new FormData();
+        formData.append("payload_json", JSON.stringify({ embeds: [embed] }));
+        formData.append("files[0]", file, safeName);
+
+        res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ embeds: [embed] }),
+        });
+      }
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      statusEl.textContent = "Реєстрацію надіслано!";
+      form.reset();
+    } catch (err) {
+      statusEl.textContent = "Помилка надсилання. Спробуйте пізніше.";
+      console.error(err);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+<footer></footer>
+</div>
