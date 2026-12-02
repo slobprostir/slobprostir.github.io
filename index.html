@@ -171,22 +171,22 @@
 У вкладці "Контакти" - всі соц. мережі та пошта, в якому можна звʼязатись з Засновником або Президентом<br><br>
 
 <center><div class="mc-box" id="mc-widget">
-  <h3>Слобожанський сервер</h3>
+  <h3>Сервер Minecraft</h3>
   <div class="mc-state"><span id="mc-state" class="mc-unk">Перевірка...</span></div>
   <div>Гравці: <span id="mc-players">—</span></div>
   <div>Версія: <span id="mc-version">—</span></div>
   <div>IP: <span id="mc-ip"></span></div>
   <div>Порт: <span id="mc-port"></span></div>
   <button id="mc-start" type="button" disabled>Попросити запустити</button>
-  <p id="mc-msg"></p></center>
-</div>
+  <p id="mc-msg"></p>
+</div></center>
 </div>
 
 <script>
 (function () {
   // ===== НАЛАШТУВАННЯ =====
   const MC_HOST = "slobprostir.aternos.me"; // адреса сервера
-  const MC_PORT = 25565;                    // порт для показу (Aternos сам підставляє реальний через SRV)
+  const MC_PORT = 19346;                    // порт для показу (Aternos сам підставляє реальний через SRV)
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmJqJWVN8NdXTkE4YMY0lns5hBgtp6IoDyaqe0vZJdIHAHAIaIm7vBhl6zh3YGVkVV/exec";
   // ========================
  
@@ -196,8 +196,19 @@
   $("mc-ip").textContent = MC_HOST;
   $("mc-port").textContent = MC_PORT;
  
-  let online = null;          // true / false / null (невідомо)
-  let cooldownUntil = null;   // мілісекунди, null = ще не отримано від сервера
+  // Aternos, коли сервер вимкнений, відповідає сам, але в полі «версія» пише
+  // службовий статус (щось на кшталт «● Offline»). Тому дивимось саме на версію.
+  // Повертає "online" | "offline" | "starting"
+  function classify(d) {
+    if (!d || !d.online) return "offline";
+    const v = String(d.version || "");
+    if (/offline/i.test(v)) return "offline";
+    if (/●|starting|loading|preparing|saving|stopping|waiting|queue/i.test(v)) return "starting";
+    return "online";
+  }
+ 
+  let phase = null;           // "online" | "offline" | "starting" | null (невідомо)
+  let cooldownUntil = null;   // мс; null = ще не отримано від сервера
  
   function fmt(sec) {
     const m = Math.floor(sec / 60), s = sec % 60;
@@ -205,21 +216,27 @@
   }
  
   function render() {
-    if (online === true) {
+    if (phase === "online") {
       stateEl.textContent = "Онлайн";
       stateEl.className = "mc-on";
-    } else if (online === false) {
+    } else if (phase === "offline") {
       stateEl.textContent = "Офлайн";
       stateEl.className = "mc-off";
+    } else if (phase === "starting") {
+      stateEl.textContent = "Запускається / змінює стан";
+      stateEl.className = "mc-unk";
     } else {
       stateEl.textContent = "Невідомо";
       stateEl.className = "mc-unk";
     }
  
-    if (online === true) {
+    if (phase === "online") {
       btn.disabled = true;
       btn.textContent = "Сервер уже працює";
-    } else if (online === null || cooldownUntil === null) {
+    } else if (phase === "starting") {
+      btn.disabled = true;
+      btn.textContent = "Сервер уже запускається";
+    } else if (phase === null || cooldownUntil === null) {
       btn.disabled = true;
       btn.textContent = "Попросити запустити";
     } else {
@@ -238,8 +255,8 @@
     try {
       const r = await fetch("https://api.mcsrvstat.us/3/" + MC_HOST);
       const d = await r.json();
-      online = !!d.online;
-      if (online) {
+      phase = classify(d);
+      if (phase === "online") {
         const p = d.players || {};
         $("mc-players").textContent = (p.online ?? 0) + " / " + (p.max ?? "?");
         $("mc-version").textContent = d.version || "—";
@@ -248,7 +265,7 @@
         $("mc-version").textContent = "—";
       }
     } catch (e) {
-      online = null;
+      phase = null;
     }
     render();
   }
@@ -287,30 +304,3 @@
   setInterval(render, 1000);
 })();
 </script>
-<script>
-    const thumbnails = document.querySelectorAll('.thumbnail');
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-
-
-    thumbnails.forEach(img => {
-      img.addEventListener('click', () => {
-        lightboxImg.src = img.src;
-        lightbox.classList.add('active');
-      });
-    });
-
-
-    lightbox.addEventListener('click', (e) => {
-      if (e.target !== lightboxImg) {
-        lightbox.classList.remove('active');
-      }
-    });
-
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        lightbox.classList.remove('active');
-      }
-    });
-  </script>
