@@ -1,0 +1,168 @@
+<!-- ===== ВІДЖЕТ СЕРВЕРА: вставте це в index.html туди, де має бути віконце ===== -->
+<style>
+  .mc-box {
+    width: 300px;
+    min-height: 300px;
+    box-sizing: border-box;
+    border: 2px solid #2563eb;
+    background-color: hsla(0, 0%, 0%, 0.800);
+    color: white;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mc-box h3 { margin: 0 0 4px 0; }
+  .mc-state { font-size: large; }
+  .mc-on  { color: #22c55e; }
+  .mc-off { color: #ef4444; }
+  .mc-unk { color: #eab308; }
+  .mc-box button { margin-top: auto; padding: 8px; cursor: pointer; }
+  .mc-box button:disabled { cursor: not-allowed; opacity: 0.6; }
+  #mc-msg { margin: 0; font-size: small; min-height: 1.2em; }
+</style>
+
+<div class="mc-box" id="mc-widget">
+  <h3>Сервер Minecraft</h3>
+  <div class="mc-state"><span id="mc-state" class="mc-unk">Перевірка...</span></div>
+  <div>Гравці: <span id="mc-players">—</span></div>
+  <div>Версія: <span id="mc-version">—</span></div>
+  <div>IP: <span id="mc-ip"></span></div>
+  <div>Порт: <span id="mc-port"></span></div>
+  <button id="mc-start" type="button" disabled>Попросити запустити</button>
+  <p id="mc-msg"></p>
+</div>
+
+<script>
+(function () {
+  // ===== НАЛАШТУВАННЯ =====
+  const MC_HOST = "slobprostir.aternos.me"; // адреса сервера
+  const MC_PORT = 25565;                    // порт для показу (Aternos сам підставляє реальний через SRV)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmJqJWVN8NdXTkE4YMY0lns5hBgtp6IoDyaqe0vZJdIHAHAIaIm7vBhl6zh3YGVkVV/exec";
+  // ========================
+
+  const $ = (id) => document.getElementById(id);
+  const stateEl = $("mc-state"), btn = $("mc-start"), msgEl = $("mc-msg");
+
+  $("mc-ip").textContent = MC_HOST;
+  $("mc-port").textContent = MC_PORT;
+
+  // Aternos, коли сервер вимкнений, відповідає сам, але в полі «версія» пише
+  // службовий статус (щось на кшталт «● Offline»). Тому дивимось саме на версію.
+  // Повертає "online" | "offline" | "starting"
+  function classify(d) {
+    if (!d || !d.online) return "offline";
+    const v = String(d.version || "");
+    if (/offline/i.test(v)) return "offline";
+    if (/●|starting|loading|preparing|saving|stopping|waiting|queue/i.test(v)) return "starting";
+    return "online";
+  }
+
+  let phase = null;           // "online" | "offline" | "starting" | null (невідомо)
+  let cooldownUntil = null;   // мс; null = ще не отримано від сервера
+
+  function fmt(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
+
+  function render() {
+    if (phase === "online") {
+      stateEl.textContent = "Онлайн";
+      stateEl.className = "mc-on";
+    } else if (phase === "offline") {
+      stateEl.textContent = "Офлайн";
+      stateEl.className = "mc-off";
+    } else if (phase === "starting") {
+      stateEl.textContent = "Запускається / змінює стан";
+      stateEl.className = "mc-unk";
+    } else {
+      stateEl.textContent = "Невідомо";
+      stateEl.className = "mc-unk";
+    }
+
+    if (phase === "online") {
+      btn.disabled = true;
+      btn.textContent = "Сервер уже працює";
+    } else if (phase === "starting") {
+      btn.disabled = true;
+      btn.textContent = "Сервер уже запускається";
+    } else if (phase === null || cooldownUntil === null) {
+      btn.disabled = true;
+      btn.textContent = "Попросити запустити";
+    } else {
+      const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      if (left > 0) {
+        btn.disabled = true;
+        btn.textContent = "Знову можна через " + fmt(left);
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Попросити запустити";
+      }
+    }
+  }
+
+  async function loadStatus() {
+    try {
+      const r = await fetch("https://api.mcsrvstat.us/3/" + MC_HOST);
+      const d = await r.json();
+      phase = classify(d);
+      if (phase === "online") {
+        const p = d.players || {};
+        $("mc-players").textContent = (p.online ?? 0) + " / " + (p.max ?? "?");
+        $("mc-version").textContent = d.version || "—";
+      } else {
+        $("mc-players").textContent = "—";
+        $("mc-version").textContent = "—";
+      }
+    } catch (e) {
+      phase = null;
+    }
+    render();
+  }
+
+  // Читаємо час очікування через <script> (JSONP), це не залежить від CORS
+  function loadCooldown() {
+    return new Promise((resolve) => {
+      const cb = "mcCb" + Date.now();
+      const s = document.createElement("script");
+      const finish = (wait) => {
+        clearTimeout(timer);
+        delete window[cb];
+        s.remove();
+        cooldownUntil = wait === null ? null : Date.now() + wait * 1000;
+        render();
+        resolve();
+      };
+      const timer = setTimeout(() => finish(null), 10000);
+      window[cb] = (d) => finish(d && d.wait ? d.wait : 0);
+      s.onerror = () => finish(null);
+      s.src = SCRIPT_URL + "?action=cooldown&callback=" + cb;
+      document.head.appendChild(s);
+    });
+  }
+
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    msgEl.textContent = "Надсилання...";
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: new URLSearchParams({ action: "start" }),
+        mode: "no-cors",
+      });
+      msgEl.textContent = "Запит надіслано. Дочекайтесь запуску.";
+    } catch (e) {
+      msgEl.textContent = "Помилка надсилання.";
+    }
+    setTimeout(loadCooldown, 2500);
+  });
+
+  loadStatus();
+  loadCooldown();
+  setInterval(loadStatus, 60000);
+  setInterval(loadCooldown, 60000);
+  setInterval(render, 1000);
+})();
+</script>
+<!-- ===== КІНЕЦЬ ВІДЖЕТА ===== -->
