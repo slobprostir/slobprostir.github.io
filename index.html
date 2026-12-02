@@ -122,7 +122,26 @@
       background-color: #f0f0f5;
     }
 
-
+.mc-box {
+    width: 300px;
+    min-height: 300px;
+    box-sizing: border-box;
+    border: 2px solid #2563eb;
+    background-color: hsla(0, 0%, 0%, 0.800);
+    color: white;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mc-box h3 { margin: 0 0 4px 0; }
+  .mc-state { font-size: large; }
+  .mc-on  { color: #22c55e; }
+  .mc-off { color: #ef4444; }
+  .mc-unk { color: #eab308; }
+  .mc-box button { margin-top: auto; padding: 8px; cursor: pointer; }
+  .mc-box button:disabled { cursor: not-allowed; opacity: 0.6; }
+  #mc-msg { margin: 0; font-size: small; min-height: 1.2em; }
 </style>
 <title>Офіційний сайт Слобожанського Простору</title>
 </head>
@@ -150,8 +169,124 @@
 У вкладці "Учасники" - список всіх учасників, рейтинг, статуси і інше<br>
 У вкладці "Історія" - вся історія Слобожанського Простору від початку і до кінця (хоча існує Вікі)<br>
 У вкладці "Контакти" - всі соц. мережі та пошта, в якому можна звʼязатись з Засновником або Президентом<br><br>
+
+<center><div class="mc-box" id="mc-widget">
+  <h3>Слобожанський сервер</h3>
+  <div class="mc-state"><span id="mc-state" class="mc-unk">Перевірка...</span></div>
+  <div>Гравці: <span id="mc-players">—</span></div>
+  <div>Версія: <span id="mc-version">—</span></div>
+  <div>IP: <span id="mc-ip"></span></div>
+  <div>Порт: <span id="mc-port"></span></div>
+  <button id="mc-start" type="button" disabled>Попросити запустити</button>
+  <p id="mc-msg"></p></center>
+</div>
 </div>
 
+<script>
+(function () {
+  // ===== НАЛАШТУВАННЯ =====
+  const MC_HOST = "slobprostir.aternos.me"; // адреса сервера
+  const MC_PORT = 25565;                    // порт для показу (Aternos сам підставляє реальний через SRV)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmJqJWVN8NdXTkE4YMY0lns5hBgtp6IoDyaqe0vZJdIHAHAIaIm7vBhl6zh3YGVkVV/exec";
+  // ========================
+ 
+  const $ = (id) => document.getElementById(id);
+  const stateEl = $("mc-state"), btn = $("mc-start"), msgEl = $("mc-msg");
+ 
+  $("mc-ip").textContent = MC_HOST;
+  $("mc-port").textContent = MC_PORT;
+ 
+  let online = null;          // true / false / null (невідомо)
+  let cooldownUntil = null;   // мілісекунди, null = ще не отримано від сервера
+ 
+  function fmt(sec) {
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
+ 
+  function render() {
+    if (online === true) {
+      stateEl.textContent = "Онлайн";
+      stateEl.className = "mc-on";
+    } else if (online === false) {
+      stateEl.textContent = "Офлайн";
+      stateEl.className = "mc-off";
+    } else {
+      stateEl.textContent = "Невідомо";
+      stateEl.className = "mc-unk";
+    }
+ 
+    if (online === true) {
+      btn.disabled = true;
+      btn.textContent = "Сервер уже працює";
+    } else if (online === null || cooldownUntil === null) {
+      btn.disabled = true;
+      btn.textContent = "Попросити запустити";
+    } else {
+      const left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+      if (left > 0) {
+        btn.disabled = true;
+        btn.textContent = "Знову можна через " + fmt(left);
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Попросити запустити";
+      }
+    }
+  }
+ 
+  async function loadStatus() {
+    try {
+      const r = await fetch("https://api.mcsrvstat.us/3/" + MC_HOST);
+      const d = await r.json();
+      online = !!d.online;
+      if (online) {
+        const p = d.players || {};
+        $("mc-players").textContent = (p.online ?? 0) + " / " + (p.max ?? "?");
+        $("mc-version").textContent = d.version || "—";
+      } else {
+        $("mc-players").textContent = "—";
+        $("mc-version").textContent = "—";
+      }
+    } catch (e) {
+      online = null;
+    }
+    render();
+  }
+ 
+  async function loadCooldown() {
+    try {
+      const r = await fetch(SCRIPT_URL + "?action=cooldown");
+      const d = await r.json();
+      cooldownUntil = Date.now() + (d.wait || 0) * 1000;
+    } catch (e) {
+      cooldownUntil = null;
+    }
+    render();
+  }
+ 
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    msgEl.textContent = "Надсилання...";
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: new URLSearchParams({ action: "start" }),
+        mode: "no-cors",
+      });
+      msgEl.textContent = "Запит надіслано. Дочекайтесь запуску.";
+    } catch (e) {
+      msgEl.textContent = "Помилка надсилання.";
+    }
+    setTimeout(loadCooldown, 2500);
+  });
+ 
+  loadStatus();
+  loadCooldown();
+  setInterval(loadStatus, 60000);
+  setInterval(loadCooldown, 60000);
+  setInterval(render, 1000);
+})();
+</script>
 <script>
     const thumbnails = document.querySelectorAll('.thumbnail');
     const lightbox = document.getElementById('lightbox');
